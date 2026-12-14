@@ -3,6 +3,7 @@
 #include "_viewController.h"
 #include "_OTAUpload.h"
 #include "_RTC.h"
+#include "_logger.h"
 
 #include "esp_debug_helpers.h" // not used here but is useful
 /*
@@ -18,6 +19,8 @@
  *
  #define SMOOTH_FONT
  */
+
+#define LINE Serial.printf(" >>> %s %d\n", __FILE__, __LINE__)
 
 static uint8_t vert = 0;
 void _lsetCursor(uint16_t X, uint16_t Y)
@@ -88,25 +91,34 @@ void _lclear(void)
 #include <Fonts/FreeMono12pt7b.h>
 
 //--------------------------------------------------
+#include <M5Unified.h>
 static const gpio_num_t SDCARD_CSPIN = GPIO_NUM_4;
-#include <SD.h>
+
 #include "pretty.h"
+//------------------------------------------------------------
+#include <SPI.h>
+
+#include <SdFat.h>
+#include <FatLib/FatFile.h>
+
+#define SD_CS_PIN   4
+#define SD_SCK_PIN  18
+#define SD_MISO_PIN 38
+#define SD_MOSI_PIN 23
+
+// Core2 shares the SPI bus between the TFT display and the SD slot
+
 //-------------------------------------------------------------
-bool _setup_SD(void) // return true = BAD!
+bool _setup_SD(bool bFormat) // return true = BAD!
 {
     static bool bInited = false;
-    bool ok;
 
-    if (!bInited)
-    {
-        bInited = true;
-        ok = SD.begin(SDCARD_CSPIN, SPI, 2000000);
-        Serial.printf(FG_CYAN "SD card is %s READY\n" FG_DONE, ok ? "" : "NOT");
-    }
+	if (bFormat) formatSD();
+	LINE;
 
-    return ok;
+     return false;  // no errors found
+     
 }
-
 
 //-------------------------------------------------------------
 void _setup_M5(void)
